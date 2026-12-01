@@ -1,0 +1,27 @@
+Filip Wojno, Kacper Zawada, Alan Mniedlo - parking
+
+Identyfikator grupy: __________
+
+Opis problemu:
+System sterujący parkingiem samochodowym o ograniczonej liczbie miejsc. Parking ma dwie niezależne bramki wjazdowe oraz jedną bramkę wyjazdową. Kierowca podjeżdżający do bramki zgłasza chęć wjazdu lub wyjazdu, a system rozpoznaje samochód po numerze rejestracyjnym. Samochód zostaje wpuszczony tylko wtedy, gdy na parkingu jest wolne miejsce i nie stoi już na nim samochód o tym samym numerze rejestracyjnym. W przeciwnym razie żądanie zostaje odrzucone. Wyjazd zwalnia miejsce, o ile samochód faktycznie znajduje się na parkingu. Gdy wszystkie miejsca są zajęte, parking przechodzi w stan PEŁNY. Obie bramki wjazdowe pracują jednocześnie i korzystają z tego samego licznika miejsc, dlatego dostęp do wspólnych danych musi być synchronizowany. Bez synchronizacji dwie bramki mogłyby wpuścić dwa samochody na ostatnie wolne miejsce. Kontroler parkingu rejestruje wszystkie zdarzenia i sprawdza spójność danych. Operator może zatrzymać system, a administrator może blokować bramki i zmieniać pojemność parkingu. System zostanie zrealizowany w języku C jako zbiór procesów (fork) komunikujących się przez pamięć współdzieloną i synchronizowanych semaforami.
+
+Aktorzy:
+kierowca przy bramce wjazdowej (żądanie wjazdu), wartości: typ żądania {WJAZD}, numer rejestracyjny [tekst 1..11 znaków]
+kierowca przy bramce wyjazdowej (żądanie wyjazdu), wartości: typ żądania {WYJAZD}, numer rejestracyjny [tekst 1..11 znaków]
+kierowca - zapytanie o stan parkingu, wartości: typ żądania {STAN}, odpowiedź: zajęte miejsca [0..50], wolne miejsca [0..50], stan parkingu {DOSTĘPNY, PEŁNY}
+bramka wjazdowa nr 1 i nr 2 (informacja zwrotna), wartości: wynik {ZREALIZOWANE, ODRZUCONE}, powód odrzucenia {PARKING PEŁNY, AUTO JUŻ NA PARKINGU}, numer bramki {1, 2}, wolne miejsca po operacji [0..50]
+bramka wyjazdowa (informacja zwrotna), wartości: wynik {ZREALIZOWANE, ODRZUCONE}, powód odrzucenia {BRAK AUTA NA PARKINGU}, wolne miejsca po operacji [0..50]
+bramki - zdarzenia dla kontrolera, wartości: typ zdarzenia {WJAZD, WYJAZD, ODMOWA}, numer rejestracyjny [tekst 1..11 znaków], bramka {1, 2, 3}, czas zdarzenia [00:00:00..23:59:59]
+kontroler parkingu (wynik kontroli spójności danych), wartości: {OK, BŁĄD}
+operator polecenia: shutdown (zatrzymanie systemu sterującego)
+administrator polecenia (rozszerzenie projektu): zablokowanie bramki {1, 2, 3}, odblokowanie bramki {1, 2, 3}, zmiana pojemności parkingu [1..50], podgląd {STAN, HISTORIA, PROCESY}
+
+Obiekty:
+parking - pojemność: [1..50] (domyślnie 10), liczba zajętych miejsc: [0..50], liczba wolnych miejsc: [0..pojemność], stan: {DOSTĘPNY, PEŁNY}, lista zaparkowanych samochodów: [0..50] numerów rejestracyjnych
+bramka wjazdowa nr 1 - stany: {AKTYWNA, ZABLOKOWANA}, liczba obsłużonych żądań: [0..∞)
+bramka wjazdowa nr 2 - stany: {AKTYWNA, ZABLOKOWANA}, liczba obsłużonych żądań: [0..∞)
+bramka wyjazdowa - stany: {AKTYWNA, ZABLOKOWANA}, liczba obsłużonych żądań: [0..∞)
+kontroler parkingu - stany: {AKTYWNY, BŁĄD}, liczba zarejestrowanych zdarzeń: [0..∞), historia ostatnich zdarzeń: [0..20] wpisów
+kolejka żądań wjazdu - liczba oczekujących żądań: [0..16]
+kolejka żądań wyjazdu - liczba oczekujących żądań: [0..16]
+żądanie - stany: {OCZEKUJE, W TRAKCIE, ZREALIZOWANE, ODRZUCONE}
